@@ -1,9 +1,11 @@
 from django.shortcuts import render
-from .models import Course,Enrollment,Lesson
+from .models import Course,Enrollment,Lesson,Category
 from django.contrib.auth.decorators import login_required
 from accounts.decorators import student_required,tutor_required
 from django.shortcuts import redirect
 from .forms import CourseForm,LessonForm
+from .choices import Level
+from django.core.paginator import Paginator
 # Create your views here.
 
 def progress(enrollment):
@@ -15,7 +17,29 @@ def progress(enrollment):
 
 def index(request):
     courses = Course.objects.filter(is_published=True, tutor__profile__is_approved=True)
-    return render(request, 'courses/index.html', {'courses': courses})
+
+    q = request.GET.get('q', '')
+    category = request.GET.get('category', '')
+    level = request.GET.get('level', '')
+
+    if q:
+        courses = courses.filter(title__icontains=q)
+    if category:
+        courses = courses.filter(category__id=category)
+    if level:
+        courses = courses.filter(level=level)
+
+    paginator = Paginator(courses, 6)
+    page = paginator.get_page(request.GET.get('page'))
+
+    return render(request, 'courses/index.html', {
+        'page': page,
+        'categories': Category.objects.all(),
+        'levels': Level.choices,
+        'q': q,
+        'category': category,
+        'level': level,
+    })
 
 def course_detail(request):
     course_id = request.GET.get('id')
@@ -49,6 +73,7 @@ def enroll(request):
         return redirect('/courses/detail/?id=' + course_id)
     return redirect('index')
 
+
 @login_required
 @student_required
 def lesson_detail(request):
@@ -73,6 +98,7 @@ def lesson_detail(request):
         'percent': progress(enrollment),
     })
 
+
 @login_required
 @student_required
 def complete_lesson(request):
@@ -84,6 +110,7 @@ def complete_lesson(request):
             enrollment.completed_lessons.add(lesson)
         return redirect('/lessons/?id=' + lesson_id)
     return redirect('index')
+
 
 @login_required
 @student_required
@@ -97,11 +124,13 @@ def my_courses(request):
         })
     return render(request, 'courses/my_courses.html', {'items': items})
 
+
 @login_required
 @tutor_required
 def tutor_courses(request):
     courses = Course.objects.filter(tutor=request.user)
     return render(request, 'courses/tutor_courses.html', {'courses': courses})
+
 
 @login_required
 @tutor_required
@@ -125,6 +154,7 @@ def course_edit(request):
         return redirect('tutor_courses')
     return render(request, 'courses/course_form.html', {'form': form})
 
+
 @login_required
 @tutor_required
 def course_delete(request):
@@ -134,6 +164,7 @@ def course_delete(request):
         course.delete()
     return redirect('tutor_courses')
 
+
 @login_required
 @tutor_required
 def course_lessons(request):
@@ -141,6 +172,7 @@ def course_lessons(request):
     course = Course.objects.get(id=course_id, tutor=request.user)
     lessons = course.lessons.all()
     return render(request, 'courses/course_lessons.html', {'course': course, 'lessons': lessons})
+
 
 @login_required
 @tutor_required
@@ -155,6 +187,7 @@ def lesson_create(request):
         return redirect('/tutor/courses/lessons/?id=' + str(course.id))
     return render(request, 'courses/lesson_form.html', {'form': form, 'course': course})
 
+
 @login_required
 @tutor_required
 def lesson_edit(request):
@@ -165,6 +198,7 @@ def lesson_edit(request):
         form.save()
         return redirect('/tutor/courses/lessons/?id=' + str(lesson.course.id))
     return render(request, 'courses/lesson_form.html', {'form': form, 'course': lesson.course})
+
 
 @login_required
 @tutor_required

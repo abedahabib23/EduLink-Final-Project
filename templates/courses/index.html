@@ -7,8 +7,43 @@
     <div class="container">
         <h1 class="h3 fw-bold mb-4">Courses</h1>
 
+        <form method="get" class="course-filters mb-4">
+            <div class="row g-2">
+                <div class="col-lg-5">
+                    <div class="search-box">
+                        <i class="bi bi-search"></i>
+                        <input type="text" name="q" value="{{ q }}" placeholder="Search courses" aria-label="Search courses">
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <select name="category" aria-label="Category">
+                        <option value="">All categories</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat.id }}" {% if cat.id|stringformat:"s" == category %}selected{% endif %}>{{ cat.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-sm-6 col-lg-2">
+                    <select name="level" aria-label="Level">
+                        <option value="">All levels</option>
+                        {% for value, label in levels %}
+                        <option value="{{ value }}" {% if value == level %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-lg-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1">Search</button>
+                    {% if q or category or level %}
+                    <a href="{% url 'index' %}" class="btn btn-light border" title="Clear filters" aria-label="Clear filters"><i class="bi bi-x-lg"></i></a>
+                    {% endif %}
+                </div>
+            </div>
+        </form>
+
+        <p class="small text-muted mb-3">{{ page.paginator.count }} courses found</p>
+
         <div class="row g-4">
-            {% for course in courses %}
+            {% for course in page %}
             <div class="col-md-6 col-lg-4">
                 <div class="card h-100">
                     {% if course.image %}
@@ -34,9 +69,42 @@
                 </div>
             </div>
             {% empty %}
-            <p class="text-muted">No courses yet.</p>
+            <div class="col-12">
+                <div class="text-center text-muted py-5">
+                    <p class="mb-3">No courses match your search.</p>
+                    <a href="{% url 'index' %}" class="btn btn-outline-primary">Show all courses</a>
+                </div>
+            </div>
             {% endfor %}
         </div>
+
+        {% if page.paginator.num_pages > 1 %}
+        <nav class="mt-5" aria-label="Course pages">
+            <ul class="pagination justify-content-center">
+                {% if page.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?q={{ q }}&category={{ category }}&level={{ level }}&page={{ page.previous_page_number }}" aria-label="Previous page"><i class="bi bi-chevron-left"></i></a>
+                </li>
+                {% else %}
+                <li class="page-item disabled"><span class="page-link"><i class="bi bi-chevron-left"></i></span></li>
+                {% endif %}
+
+                {% for num in page.paginator.page_range %}
+                <li class="page-item {% if num == page.number %}active{% endif %}">
+                    <a class="page-link" href="?q={{ q }}&category={{ category }}&level={{ level }}&page={{ num }}">{{ num }}</a>
+                </li>
+                {% endfor %}
+
+                {% if page.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?q={{ q }}&category={{ category }}&level={{ level }}&page={{ page.next_page_number }}" aria-label="Next page"><i class="bi bi-chevron-right"></i></a>
+                </li>
+                {% else %}
+                <li class="page-item disabled"><span class="page-link"><i class="bi bi-chevron-right"></i></span></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
     </div>
 </section>
 {% endblock %}
