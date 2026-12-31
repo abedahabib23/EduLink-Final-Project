@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block title %}Log in · EduLink{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="container">
+        <div class="auth-card">
+            <h2 class="fw-bold mb-4">Log in</h2>
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit" class="btn btn-primary w-100">Login</button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

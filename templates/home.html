@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}EduLink · Online courses and private tutoring{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <h1 class="display-5 fw-bold mb-3">Online courses and private tutoring</h1>
+                <p class="lead text-muted mb-4">
+                    Take a course lesson by lesson, or book an hour with a tutor who teaches the subject.
+                </p>
+
+                {% if user.is_authenticated %}
+                <div class="welcome-card">
+                    <span class="avatar avatar-lg">{{ user.username|first|upper }}</span>
+                    <div>
+                        <div class="fw-semibold">Welcome, {{ user.username }}</div>
+                        {% if user.profile %}
+                        <span class="role-badge">{{ user.profile.role }}</span>
+                        {% endif %}
+                        {% if user.profile.is_tutor and not user.profile.is_approved %}
+                        <div class="small text-warning-emphasis mt-2">
+                            <i class="bi bi-hourglass-split"></i> Waiting for admin approval
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% else %}
+                <a href="{% url 'register' %}" class="btn btn-primary btn-lg">Create account</a>
+                {% endif %}
+            </div>
+
+            <div class="col-lg-5 offset-lg-1">
+                <ul class="how-list">
+                    <li>
+                        <i class="bi bi-journal-bookmark"></i>
+                        <div><strong>Courses</strong>
+                            <p>Enroll, finish lessons and track your progress.</p>
+                        </div>
+                    </li>
+                    <li>
+                        <i class="bi bi-calendar-check"></i>
+                        <div><strong>Tutoring</strong>
+                            <p>Book a free time slot with an approved tutor.</p>
+                        </div>
+                    </li>
+                    <li>
+                        <i class="bi bi-star"></i>
+                        <div><strong>Reviews</strong>
+                            <p>Rate the tutor after each session.</p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
