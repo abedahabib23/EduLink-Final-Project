@@ -31,7 +31,7 @@ def login_form(request):
         if form.is_valid():
             user = form.get_user()
             login(request, user)
-            return redirect('home')
+            return redirect(request.GET.get('next') or 'home')
     else:
         form = AuthenticationForm()
     return render(request, 'accounts/login.html', {'form': form})

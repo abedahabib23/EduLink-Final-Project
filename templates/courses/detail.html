@@ -44,6 +44,25 @@
                             <li><i class="bi bi-bar-chart"></i> {{ course.get_level_display }}</li>
                             <li><i class="bi bi-people"></i> {{ course.enrollments.count }} students</li>
                         </ul>
+
+                        <hr>
+                        {% if enrollment %}
+                        <div class="fw-semibold text-success mb-2"><i class="bi bi-check-circle"></i> You're enrolled</div>
+                        <div class="progress mb-1" role="progressbar" aria-valuenow="{{ percent }}" aria-valuemin="0"
+                            aria-valuemax="100">
+                            <div class="progress-bar" style="width: {{ percent }}%"></div>
+                        </div>
+                        <div class="small text-muted">{{ percent }}% completed</div>
+                        {% elif not user.is_authenticated %}
+                        <a href="{% url 'login_form' %}?next={{ request.get_full_path|urlencode }}"
+                            class="btn btn-primary w-100">Log in to enroll</a>
+                        {% elif user.profile.is_student %}
+                        <form method="post" action="{% url 'enroll' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="course_id" value="{{ course.id }}">
+                            <button type="submit" class="btn btn-primary w-100">Enroll</button>
+                        </form>
+                        {% endif %}
                     </div>
                 </div>
             </div>
