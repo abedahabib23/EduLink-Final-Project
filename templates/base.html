@@ -43,6 +43,10 @@
                             href="{% url 'my_courses' %}">My Courses</a>
                     </li>
                     {% endif %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'favorites' %}active{% endif %}"
+                            href="{% url 'favorites' %}"><i class="bi bi-heart"></i> Favorites</a>
+                    </li>
                     {% if user.is_authenticated and user.profile.is_tutor %}
                     <li class="nav-item">
                         <a class="nav-link {% if request.resolver_match.url_name == 'tutor_courses' or request.resolver_match.url_name == 'course_create' %}active{% endif %}"

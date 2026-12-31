@@ -60,7 +60,8 @@ def course_detail(request):
         'lessons': lessons,
         'enrollment': enrollment,
         'percent': percent,
-        'completed': completed
+        'completed': completed,
+        'is_favorite': course.id in request.session.get('favorites', [])
     })
 
 @login_required
@@ -221,3 +222,24 @@ def lesson_delete(request):
         messages.success(request, 'Lesson deleted')
         return redirect('/tutor/courses/lessons/?id=' + str(course_id))
     return redirect('tutor_courses')
+
+
+def toggle_favorite(request):
+    if request.method == 'POST':
+        course_id = int(request.POST.get('course_id'))
+        favorites = request.session.get('favorites', [])
+        if course_id in favorites:
+            favorites.remove(course_id)
+            messages.success(request, 'Removed from favorites')
+        else:
+            favorites.append(course_id)
+            messages.success(request, 'Added to favorites')
+        request.session['favorites'] = favorites
+        return redirect('/courses/detail/?id=' + str(course_id))
+    return redirect('index')
+
+
+def favorites(request):
+    ids = request.session.get('favorites', [])
+    courses = Course.objects.filter(id__in=ids, is_published=True, tutor__profile__is_approved=True)
+    return render(request, 'courses/favorites.html', {'courses': courses})
