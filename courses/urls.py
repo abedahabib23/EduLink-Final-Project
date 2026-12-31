@@ -8,4 +8,8 @@ urlpatterns = [
     path('lessons/', views.lesson_detail, name='lesson_detail'),
     path('lessons/complete/', views.complete_lesson, name='complete_lesson'),
     path('my-courses/', views.my_courses, name='my_courses'),
+    path('tutor/courses/', views.tutor_courses, name='tutor_courses'),
+    path('tutor/courses/new/', views.course_create, name='course_create'),
+    path('tutor/courses/edit/', views.course_edit, name='course_edit'),
+    path('tutor/courses/delete/', views.course_delete, name='course_delete'),
 ]

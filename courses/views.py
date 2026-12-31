@@ -1,8 +1,9 @@
 from django.shortcuts import render
 from .models import Course,Enrollment,Lesson
 from django.contrib.auth.decorators import login_required
-from accounts.decorators import student_required
+from accounts.decorators import student_required,tutor_required
 from django.shortcuts import redirect
+from .forms import CourseForm
 # Create your views here.
 
 def progress(enrollment):
@@ -95,3 +96,40 @@ def my_courses(request):
             'percent': progress(enrollment),
         })
     return render(request, 'courses/my_courses.html', {'items': items})
+
+@login_required
+@tutor_required
+def tutor_courses(request):
+    courses = Course.objects.filter(tutor=request.user)
+    return render(request, 'courses/tutor_courses.html', {'courses': courses})
+
+@login_required
+@tutor_required
+def course_create(request):
+    form = CourseForm(request.POST or None, request.FILES or None)
+    if request.method == 'POST' and form.is_valid():
+        course = form.save(commit=False)
+        course.tutor = request.user
+        course.save()
+        return redirect('tutor_courses')
+    return render(request, 'courses/course_form.html', {'form': form})
+
+@login_required
+@tutor_required
+def course_edit(request):
+    course_id = request.GET.get('id')
+    course = Course.objects.get(id=course_id, tutor=request.user)
+    form = CourseForm(request.POST or None, request.FILES or None, instance=course)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        return redirect('tutor_courses')
+    return render(request, 'courses/course_form.html', {'form': form})
+
+@login_required
+@tutor_required
+def course_delete(request):
+    if request.method == 'POST':
+        course_id = request.POST.get('course_id')
+        course = Course.objects.get(id=course_id, tutor=request.user)
+        course.delete()
+    return redirect('tutor_courses')

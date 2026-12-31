@@ -277,3 +277,135 @@
     color: var(--brand);
     font-size: 2.5rem;
 }
+.form-card {
+    max-width: 720px;
+    margin: 0 auto;
+}
+
+.form-card input:not([type="checkbox"]):not([type="file"]),
+.form-card select,
+.form-card textarea {
+    display: block;
+    width: 100%;
+    padding: .65rem .85rem;
+    border: 1px solid var(--line);
+    border-radius: .5rem;
+    font-size: 1rem;
+    background: #fff;
+}
+
+.form-card textarea {
+    min-height: 140px;
+}
+
+.form-card input:focus,
+.form-card select:focus,
+.form-card textarea:focus {
+    outline: none;
+    border-color: var(--brand);
+    box-shadow: 0 0 0 .2rem rgba(29, 78, 216, .15);
+}
+
+.form-card input[type="checkbox"] {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin-right: .4rem;
+    vertical-align: middle;
+}
+
+.form-card .errorlist {
+    list-style: none;
+    padding: 0;
+    color: #dc3545;
+    font-size: .9rem;
+}
+
+.manage-card {
+    border: 1px solid var(--line);
+    border-radius: .75rem;
+    overflow: hidden;
+}
+
+.manage-table thead th {
+    background: #f8fafc;
+    color: #64748b;
+    font-size: .75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    padding: .85rem 1rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.manage-table td {
+    padding: .85rem 1rem;
+    border-color: var(--line);
+}
+
+.manage-table tbody tr:hover td {
+    background: #f8fafc;
+}
+
+.manage-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.manage-thumb {
+    width: 56px;
+    height: 40px;
+    border-radius: .4rem;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.manage-thumb-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--brand-soft);
+    color: var(--brand);
+}
+
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .2rem .6rem;
+    border-radius: 999px;
+    font-size: .8rem;
+    font-weight: 600;
+}
+
+.status::before {
+    content: "";
+    width: .45rem;
+    height: .45rem;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.status-on {
+    background: #ecfdf5;
+    color: #047857;
+}
+
+.status-off {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+.manage-table .btn-light {
+    border: 1px solid var(--line);
+    background: #fff;
+}
+
+.manage-table .btn-light:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+}
+
+.manage-table .icon-btn {
+    width: 2rem;
+    padding-left: 0;
+    padding-right: 0;
+}

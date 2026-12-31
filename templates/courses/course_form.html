@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if form.instance.id %}Edit course{% else %}New course{% endif %} · EduLink{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="form-card">
+            <a href="{% url 'tutor_courses' %}" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> My teaching</a>
+            <h1 class="h3 fw-bold mt-2 mb-4">{% if form.instance.id %}Edit course{% else %}New course{% endif %}</h1>
+
+            <div class="card">
+                <div class="card-body p-4">
+                    <form method="post" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>
+                        {% endif %}
+
+                        {% for field in form %}
+                        <div class="mb-3">
+                            {% if field.name == 'is_published' %}
+                            <label>{{ field }} {{ field.label }}</label>
+                            {% else %}
+                            <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                            {{ field }}
+                            {% endif %}
+                            {% if field.errors %}
+                            <div class="invalid-feedback d-block">{{ field.errors|join:" " }}</div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+
+                        <button type="submit" class="btn btn-primary">Save course</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
