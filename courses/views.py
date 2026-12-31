@@ -83,3 +83,15 @@ def complete_lesson(request):
             enrollment.completed_lessons.add(lesson)
         return redirect('/lessons/?id=' + lesson_id)
     return redirect('index')
+
+@login_required
+@student_required
+def my_courses(request):
+    enrollments = Enrollment.objects.filter(student=request.user)
+    items = []
+    for enrollment in enrollments:
+        items.append({
+            'course': enrollment.course,
+            'percent': progress(enrollment),
+        })
+    return render(request, 'courses/my_courses.html', {'items': items})
