@@ -33,6 +33,10 @@
                         <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}"
                             href="{% url 'home' %}">Home</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'index' or request.resolver_match.url_name == 'course_detail' %}active{% endif %}"
+                            href="{% url 'index' %}">Courses</a>
+                    </li>
                 </ul>
 
                 <div class="d-flex align-items-center gap-2">
