@@ -5,4 +5,6 @@ urlpatterns = [
     path('courses/', views.index, name='index'),
     path('courses/detail/', views.course_detail, name='course_detail'),
     path('courses/enroll/', views.enroll, name='enroll'),
+    path('lessons/', views.lesson_detail, name='lesson_detail'),
+    path('lessons/complete/', views.complete_lesson, name='complete_lesson'),
 ]

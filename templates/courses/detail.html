@@ -26,7 +26,15 @@
                 <h2 class="h5 fw-semibold mt-4">Lessons ({{ lessons|length }})</h2>
                 <ol class="list-group list-group-numbered">
                     {% for lesson in lessons %}
+                    {% if enrollment %}
+                    <a href="{% url 'lesson_detail' %}?id={{ lesson.id }}"
+                        class="list-group-item list-group-item-action d-flex justify-content-between">
+                        {{ lesson.title }}
+                        {% if lesson in completed %}<i class="bi bi-check-circle-fill text-success"></i>{% endif %}
+                    </a>
+                    {% else %}
                     <li class="list-group-item">{{ lesson.title }}</li>
+                    {% endif %}
                     {% empty %}
                     <li class="list-group-item text-muted">No lessons yet.</li>
                     {% endfor %}
