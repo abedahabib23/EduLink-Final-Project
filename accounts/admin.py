@@ -7,6 +7,9 @@ class ProfileAdmin(admin.ModelAdmin):
     search_fields = ('user__username', 'user__email', 'specialization')
     list_editable = ['is_approved']
     actions = ['approve_tutors']
+    @admin.action(description='Approve selected tutors')
+    def approve_tutors(self, request, queryset):
+        queryset.update(is_approved=True)
 
 
 admin.site.register(Profile, ProfileAdmin)    

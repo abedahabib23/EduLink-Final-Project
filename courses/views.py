@@ -6,6 +6,7 @@ from django.shortcuts import redirect
 from .forms import CourseForm,LessonForm
 from .choices import Level
 from django.core.paginator import Paginator
+from django.contrib import messages
 # Create your views here.
 
 def progress(enrollment):
@@ -70,6 +71,9 @@ def enroll(request):
         course = Course.objects.get(id=course_id, is_published=True, tutor__profile__is_approved=True)
         if not Enrollment.objects.filter(student=request.user, course=course):
             Enrollment.objects.create(student=request.user, course=course)
+            messages.success(request, 'You enrolled in ' + course.title)
+        else:
+            messages.error(request, 'You are already enrolled in this course')
         return redirect('/courses/detail/?id=' + course_id)
     return redirect('index')
 
@@ -108,6 +112,7 @@ def complete_lesson(request):
         enrollment = Enrollment.objects.filter(student=request.user, course=lesson.course).first()
         if enrollment:
             enrollment.completed_lessons.add(lesson)
+            messages.success(request, 'Lesson marked as completed')
         return redirect('/lessons/?id=' + lesson_id)
     return redirect('index')
 
@@ -140,6 +145,7 @@ def course_create(request):
         course = form.save(commit=False)
         course.tutor = request.user
         course.save()
+        messages.success(request, 'Course created')
         return redirect('tutor_courses')
     return render(request, 'courses/course_form.html', {'form': form})
 
@@ -151,6 +157,7 @@ def course_edit(request):
     form = CourseForm(request.POST or None, request.FILES or None, instance=course)
     if request.method == 'POST' and form.is_valid():
         form.save()
+        messages.success(request, 'Course updated')
         return redirect('tutor_courses')
     return render(request, 'courses/course_form.html', {'form': form})
 
@@ -162,6 +169,7 @@ def course_delete(request):
         course_id = request.POST.get('course_id')
         course = Course.objects.get(id=course_id, tutor=request.user)
         course.delete()
+        messages.success(request, 'Course deleted')
     return redirect('tutor_courses')
 
 
@@ -184,6 +192,7 @@ def lesson_create(request):
         lesson = form.save(commit=False)
         lesson.course = course
         lesson.save()
+        messages.success(request, 'Lesson added')
         return redirect('/tutor/courses/lessons/?id=' + str(course.id))
     return render(request, 'courses/lesson_form.html', {'form': form, 'course': course})
 
@@ -196,6 +205,7 @@ def lesson_edit(request):
     form = LessonForm(request.POST or None, instance=lesson)
     if request.method == 'POST' and form.is_valid():
         form.save()
+        messages.success(request, 'Lesson updated')
         return redirect('/tutor/courses/lessons/?id=' + str(lesson.course.id))
     return render(request, 'courses/lesson_form.html', {'form': form, 'course': lesson.course})
 
@@ -208,5 +218,6 @@ def lesson_delete(request):
         lesson = Lesson.objects.get(id=lesson_id, course__tutor=request.user)
         course_id = lesson.course.id
         lesson.delete()
+        messages.success(request, 'Lesson deleted')
         return redirect('/tutor/courses/lessons/?id=' + str(course_id))
     return redirect('tutor_courses')
