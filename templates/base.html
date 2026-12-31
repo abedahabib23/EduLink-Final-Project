@@ -37,6 +37,10 @@
                         <a class="nav-link {% if request.resolver_match.url_name == 'index' or request.resolver_match.url_name == 'course_detail' %}active{% endif %}"
                             href="{% url 'index' %}">Courses</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'tutors' or request.resolver_match.url_name == 'tutor_detail' %}active{% endif %}"
+                            href="{% url 'tutors' %}">Tutors</a>
+                    </li>
                     {% if user.is_authenticated and user.profile.is_student %}
                     <li class="nav-item">
                         <a class="nav-link {% if request.resolver_match.url_name == 'my_courses' %}active{% endif %}"

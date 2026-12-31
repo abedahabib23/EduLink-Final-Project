@@ -5,6 +5,10 @@ from django.utils import timezone
 from accounts.decorators import tutor_required
 from .models import AvailabilitySlot
 from .forms import SlotForm
+from accounts.choices import Role
+from .choices import Status
+from django.contrib.auth.models import User
+
 
 
 def check_slot(form, tutor, slot_id=None):
@@ -73,3 +77,20 @@ def slot_delete(request):
         slot.delete()
         messages.success(request, 'Slot deleted')
     return redirect('my_slots')
+
+
+def tutors(request):
+    tutors = User.objects.filter(profile__role=Role.TUTOR, profile__is_approved=True)
+    return render(request, 'tutoring/tutors.html', {'tutors': tutors})
+
+
+def tutor_detail(request):
+    tutor_id = request.GET.get('id')
+    tutor = User.objects.get(id=tutor_id, profile__role=Role.TUTOR, profile__is_approved=True)
+    now = timezone.localtime()
+    slots = AvailabilitySlot.objects.filter(tutor=tutor, date__gte=now.date()).exclude(bookings__status__in=[Status.PENDING, Status.CONFIRMED])
+    available_slots = []
+    for slot in slots:
+        if slot.date > now.date() or slot.start_time > now.time():
+            available_slots.append(slot)
+    return render(request, 'tutoring/tutor_detail.html', {'tutor': tutor, 'slots': available_slots})

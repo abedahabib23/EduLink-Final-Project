@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ tutor.username }} · EduLink{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <a href="{% url 'tutors' %}" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> All tutors</a>
+
+        <div class="row g-5 mt-1">
+            <div class="col-lg-8">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <span class="avatar avatar-lg">{{ tutor.username|first|upper }}</span>
+                    <div>
+                        <h1 class="h2 fw-bold mb-0">{{ tutor.username }}</h1>
+                        <div class="text-muted">{{ tutor.profile.specialization|default:"Tutor" }}</div>
+                    </div>
+                </div>
+
+                <p>{{ tutor.profile.bio|default:"This tutor hasn't written a bio yet."|linebreaks }}</p>
+
+                <h2 class="h5 fw-semibold mt-4">Available slots ({{ slots|length }})</h2>
+                <ul class="list-group">
+                    {% for slot in slots %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-semibold">{{ slot.date|date:"l, M d" }}</div>
+                            <div class="small text-muted"><i class="bi bi-clock"></i> {{ slot.start_time|time:"H:i" }} – {{ slot.end_time|time:"H:i" }}</div>
+                        </div>
+                    </li>
+                    {% empty %}
+                    <li class="list-group-item text-muted">No available slots right now.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="h3 fw-bold mb-3">
+                            {% if tutor.profile.hourly_rate %}${{ tutor.profile.hourly_rate }}<span class="fs-6 fw-normal text-muted"> / hour</span>{% else %}Rate not set{% endif %}
+                        </div>
+                        <ul class="list-unstyled small text-muted mb-0">
+                            <li><i class="bi bi-calendar-check"></i> {{ slots|length }} available slots</li>
+                            <li><i class="bi bi-person-check"></i> Approved tutor</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
