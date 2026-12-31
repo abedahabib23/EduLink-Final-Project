@@ -54,6 +54,9 @@
                                 {% endif %}
                             </td>
                             <td class="text-end text-nowrap">
+                                <a href="{% url 'course_lessons' %}?id={{ course.id }}" class="btn btn-sm btn-light">
+                                    <i class="bi bi-list-ol"></i> Lessons
+                                </a>
                                 <a href="{% url 'course_edit' %}?id={{ course.id }}" class="btn btn-sm btn-light icon-btn"
                                     title="Edit" aria-label="Edit {{ course.title }}">
                                     <i class="bi bi-pencil"></i>

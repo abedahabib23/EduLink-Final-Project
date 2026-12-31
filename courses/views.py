@@ -3,7 +3,7 @@ from .models import Course,Enrollment,Lesson
 from django.contrib.auth.decorators import login_required
 from accounts.decorators import student_required,tutor_required
 from django.shortcuts import redirect
-from .forms import CourseForm
+from .forms import CourseForm,LessonForm
 # Create your views here.
 
 def progress(enrollment):
@@ -132,4 +132,47 @@ def course_delete(request):
         course_id = request.POST.get('course_id')
         course = Course.objects.get(id=course_id, tutor=request.user)
         course.delete()
+    return redirect('tutor_courses')
+
+@login_required
+@tutor_required
+def course_lessons(request):
+    course_id = request.GET.get('id')
+    course = Course.objects.get(id=course_id, tutor=request.user)
+    lessons = course.lessons.all()
+    return render(request, 'courses/course_lessons.html', {'course': course, 'lessons': lessons})
+
+@login_required
+@tutor_required
+def lesson_create(request):
+    course_id = request.GET.get('course')
+    course = Course.objects.get(id=course_id, tutor=request.user)
+    form = LessonForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        lesson = form.save(commit=False)
+        lesson.course = course
+        lesson.save()
+        return redirect('/tutor/courses/lessons/?id=' + str(course.id))
+    return render(request, 'courses/lesson_form.html', {'form': form, 'course': course})
+
+@login_required
+@tutor_required
+def lesson_edit(request):
+    lesson_id = request.GET.get('id')
+    lesson = Lesson.objects.get(id=lesson_id, course__tutor=request.user)
+    form = LessonForm(request.POST or None, instance=lesson)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        return redirect('/tutor/courses/lessons/?id=' + str(lesson.course.id))
+    return render(request, 'courses/lesson_form.html', {'form': form, 'course': lesson.course})
+
+@login_required
+@tutor_required
+def lesson_delete(request):
+    if request.method == 'POST':
+        lesson_id = request.POST.get('lesson_id')
+        lesson = Lesson.objects.get(id=lesson_id, course__tutor=request.user)
+        course_id = lesson.course.id
+        lesson.delete()
+        return redirect('/tutor/courses/lessons/?id=' + str(course_id))
     return redirect('tutor_courses')

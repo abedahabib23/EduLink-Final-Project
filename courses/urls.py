@@ -12,4 +12,8 @@ urlpatterns = [
     path('tutor/courses/new/', views.course_create, name='course_create'),
     path('tutor/courses/edit/', views.course_edit, name='course_edit'),
     path('tutor/courses/delete/', views.course_delete, name='course_delete'),
+    path('tutor/courses/lessons/', views.course_lessons, name='course_lessons'),
+    path('tutor/lessons/new/', views.lesson_create, name='lesson_create'),
+    path('tutor/lessons/edit/', views.lesson_edit, name='lesson_edit'),
+    path('tutor/lessons/delete/', views.lesson_delete, name='lesson_delete'),
 ]
