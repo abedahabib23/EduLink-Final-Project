@@ -72,6 +72,7 @@
                         </form>
                         {% endif %}
 
+                        {% if user.is_authenticated and user.profile.is_student %}
                         <form method="post" action="{% url 'toggle_favorite' %}" class="mt-2">
                             {% csrf_token %}
                             <input type="hidden" name="course_id" value="{{ course.id }}">
@@ -81,6 +82,7 @@
                             <button type="submit" class="btn btn-outline-secondary w-100"><i class="bi bi-heart"></i> Add to favorites</button>
                             {% endif %}
                         </form>
+                        {% endif %}
                     </div>
                 </div>
             </div>

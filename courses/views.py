@@ -223,7 +223,8 @@ def lesson_delete(request):
         return redirect('/tutor/courses/lessons/?id=' + str(course_id))
     return redirect('tutor_courses')
 
-
+@login_required
+@student_required
 def toggle_favorite(request):
     if request.method == 'POST':
         course_id = int(request.POST.get('course_id'))
@@ -238,7 +239,8 @@ def toggle_favorite(request):
         return redirect('/courses/detail/?id=' + str(course_id))
     return redirect('index')
 
-
+@login_required
+@student_required
 def favorites(request):
     ids = request.session.get('favorites', [])
     courses = Course.objects.filter(id__in=ids, is_published=True, tutor__profile__is_approved=True)
