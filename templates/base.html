@@ -52,6 +52,10 @@
                         <a class="nav-link {% if request.resolver_match.url_name == 'tutor_courses' or request.resolver_match.url_name == 'course_create' %}active{% endif %}"
                             href="{% url 'tutor_courses' %}">My Teaching</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'my_slots' or request.resolver_match.url_name == 'slot_create' %}active{% endif %}"
+                            href="{% url 'my_slots' %}">My Slots</a>
+                    </li>
                     {% endif %}
                 </ul>
 

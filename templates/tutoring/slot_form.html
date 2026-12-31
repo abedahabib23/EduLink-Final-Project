@@ -1,13 +1,13 @@
 {% extends 'base.html' %}
 
-{% block title %}New slot · EduLink{% endblock %}
+{% block title %}{% if form.instance.id %}Edit slot{% else %}New slot{% endif %} · EduLink{% endblock %}
 
 {% block content %}
 <section class="py-5">
     <div class="container">
         <div class="form-card">
-            <a href="{% url 'tutor_courses' %}" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> My teaching</a>
-            <h1 class="h3 fw-bold mt-2 mb-1">New available slot</h1>
+            <a href="{% url 'my_slots' %}" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> My slots</a>
+            <h1 class="h3 fw-bold mt-2 mb-1">{% if form.instance.id %}Edit slot{% else %}New available slot{% endif %}</h1>
             <p class="text-muted mb-4">Students will be able to book this time with you.</p>
 
             <div class="card">
@@ -21,7 +21,7 @@
 
                         <div class="mb-3">
                             <label for="id_date" class="form-label">Date</label>
-                            <input type="date" name="date" id="id_date" value="{{ form.date.value|default_if_none:'' }}">
+                            <input type="date" name="date" id="id_date" value="{{ form.date.value|date:"Y-m-d"|default:form.date.value|default_if_none:'' }}">
                             {% if form.date.errors %}
                             <div class="invalid-feedback d-block">{{ form.date.errors|join:" " }}</div>
                             {% endif %}
@@ -30,14 +30,14 @@
                         <div class="row g-3 mb-3">
                             <div class="col-sm-6">
                                 <label for="id_start_time" class="form-label">Start time</label>
-                                <input type="time" name="start_time" id="id_start_time" value="{{ form.start_time.value|default_if_none:'' }}">
+                                <input type="time" name="start_time" id="id_start_time" value="{{ form.start_time.value|time:"H:i"|default:form.start_time.value|default_if_none:'' }}">
                                 {% if form.start_time.errors %}
                                 <div class="invalid-feedback d-block">{{ form.start_time.errors|join:" " }}</div>
                                 {% endif %}
                             </div>
                             <div class="col-sm-6">
                                 <label for="id_end_time" class="form-label">End time</label>
-                                <input type="time" name="end_time" id="id_end_time" value="{{ form.end_time.value|default_if_none:'' }}">
+                                <input type="time" name="end_time" id="id_end_time" value="{{ form.end_time.value|time:"H:i"|default:form.end_time.value|default_if_none:'' }}">
                                 {% if form.end_time.errors %}
                                 <div class="invalid-feedback d-block">{{ form.end_time.errors|join:" " }}</div>
                                 {% endif %}

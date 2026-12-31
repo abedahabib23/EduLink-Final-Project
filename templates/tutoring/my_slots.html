@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}My slots · EduLink{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="h3 fw-bold mb-1">My slots</h1>
+                <p class="text-muted mb-0">{{ slots|length }} upcoming slots</p>
+            </div>
+            <a href="{% url 'slot_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> New slot</a>
+        </div>
+
+        <div class="card manage-card">
+            <div class="table-responsive">
+                <table class="table manage-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for slot in slots %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">{{ slot.date|date:"l" }}</div>
+                                <div class="small text-muted">{{ slot.date|date:"M d, Y" }}</div>
+                            </td>
+                            <td><i class="bi bi-clock text-muted"></i> {{ slot.start_time|time:"H:i" }} – {{ slot.end_time|time:"H:i" }}</td>
+                            <td class="text-end text-nowrap">
+                                <a href="{% url 'slot_edit' %}?id={{ slot.id }}" class="btn btn-sm btn-light icon-btn"
+                                    title="Edit" aria-label="Edit slot">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form method="post" action="{% url 'slot_delete' %}" class="d-inline"
+                                    onsubmit="return confirm('Delete this slot?');">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="slot_id" value="{{ slot.id }}">
+                                    <button type="submit" class="btn btn-sm btn-light icon-btn text-danger" title="Delete"
+                                        aria-label="Delete slot">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="text-center text-muted py-5">You have no upcoming slots. Add the times you are free to teach.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
