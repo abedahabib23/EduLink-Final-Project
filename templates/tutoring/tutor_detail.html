@@ -42,6 +42,22 @@
                     <li class="list-group-item text-muted">No available slots right now.</li>
                     {% endfor %}
                 </ul>
+
+                <h2 class="h5 fw-semibold mt-5">Reviews ({{ reviews|length }})</h2>
+                {% for review in reviews %}
+                <div class="border-bottom py-3">
+                    <div class="d-flex justify-content-between">
+                        <span class="fw-semibold">{{ review.booking.student.username }}</span>
+                        <span class="small text-muted">{{ review.created_at|date:"M d, Y" }}</span>
+                    </div>
+                    <div class="text-warning small mb-1">
+                        {% for i in "12345" %}<i class="bi {% if forloop.counter <= review.rating %}bi-star-fill{% else %}bi-star{% endif %}"></i>{% endfor %}
+                    </div>
+                    {% if review.comment %}<p class="mb-0">{{ review.comment }}</p>{% endif %}
+                </div>
+                {% empty %}
+                <p class="text-muted">No reviews yet.</p>
+                {% endfor %}
             </div>
 
             <div class="col-lg-4">
@@ -51,6 +67,7 @@
                             {% if tutor.profile.hourly_rate %}${{ tutor.profile.hourly_rate }}<span class="fs-6 fw-normal text-muted"> / hour</span>{% else %}Rate not set{% endif %}
                         </div>
                         <ul class="list-unstyled small text-muted mb-0">
+                            <li><i class="bi bi-star-fill text-warning"></i> {% if avg_rating %}{{ avg_rating|floatformat:1 }} / 5 ({{ reviews|length }} reviews){% else %}No ratings yet{% endif %}</li>
                             <li><i class="bi bi-calendar-check"></i> {{ slots|length }} available slots</li>
                             <li><i class="bi bi-person-check"></i> Approved tutor</li>
                         </ul>

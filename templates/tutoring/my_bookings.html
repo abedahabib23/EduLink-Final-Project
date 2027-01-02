@@ -48,6 +48,12 @@
                                     <input type="hidden" name="booking_id" value="{{ booking.id }}">
                                     <button type="submit" class="btn btn-sm btn-light text-danger">Cancel</button>
                                 </form>
+                                {% elif booking.status == 'done' %}
+                                {% if booking.review %}
+                                <span class="small text-muted"><i class="bi bi-star-fill text-warning"></i> You rated {{ booking.review.rating }}/5</span>
+                                {% else %}
+                                <a href="{% url 'add_review' %}?id={{ booking.id }}" class="btn btn-sm btn-warning"><i class="bi bi-star"></i> Review</a>
+                                {% endif %}
                                 {% endif %}
                             </td>
                         </tr>

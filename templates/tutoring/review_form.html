@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Review session · EduLink{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="form-card">
+            <a href="{% url 'my_bookings' %}" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> My bookings</a>
+            <h1 class="h3 fw-bold mt-2 mb-1">Review your session</h1>
+            <p class="text-muted mb-4">
+                With {{ booking.slot.tutor.username }} on {{ booking.slot.date|date:"M d, Y" }},
+                {{ booking.slot.start_time|time:"H:i" }} – {{ booking.slot.end_time|time:"H:i" }}
+            </p>
+
+            <div class="card">
+                <div class="card-body p-4">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label class="form-label d-block">Rating</label>
+                            <div class="d-flex gap-2">
+                                {% for value, label in form.rating.field.choices %}
+                                {% if value %}
+                                <input type="radio" class="btn-check" name="rating" id="rating_{{ value }}" value="{{ value }}"
+                                    {% if form.rating.value|stringformat:"s" == value|stringformat:"s" %}checked{% endif %}>
+                                <label class="btn btn-outline-warning" for="rating_{{ value }}">{{ label }} <i class="bi bi-star-fill"></i></label>
+                                {% endif %}
+                                {% endfor %}
+                            </div>
+                            {% if form.rating.errors %}
+                            <div class="invalid-feedback d-block">{{ form.rating.errors|join:" " }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="id_comment" class="form-label">Comment <span class="text-muted small">(optional)</span></label>
+                            <textarea name="comment" id="id_comment" rows="4" class="form-control" placeholder="How was the session?">{{ form.comment.value|default_if_none:'' }}</textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Send review</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

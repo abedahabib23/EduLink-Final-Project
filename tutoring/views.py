@@ -3,11 +3,12 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.utils import timezone
 from accounts.decorators import student_required, tutor_required
-from .models import AvailabilitySlot, Booking
-from .forms import SlotForm
+from .models import AvailabilitySlot, Booking, Review
+from .forms import SlotForm, ReviewForm
 from accounts.choices import Role
 from .choices import Status
 from django.contrib.auth.models import User
+from django.db.models import Avg
 
 
 
@@ -93,7 +94,9 @@ def tutor_detail(request):
     for slot in slots:
         if slot.date > now.date() or slot.start_time > now.time():
             available_slots.append(slot)
-    return render(request, 'tutoring/tutor_detail.html', {'tutor': tutor, 'slots': available_slots})
+    reviews = Review.objects.filter(booking__slot__tutor=tutor)
+    avg_rating = reviews.aggregate(Avg('rating'))['rating__avg']        
+    return render(request, 'tutoring/tutor_detail.html', {'tutor': tutor, 'slots': available_slots, 'reviews': reviews, 'avg_rating': avg_rating})
 
 
 def slot_started(slot):
@@ -175,3 +178,19 @@ def update_booking(request):
     return redirect('tutor_bookings')
 
 
+@login_required
+@student_required
+def add_review(request):
+    booking_id = request.GET.get('id')
+    booking = Booking.objects.get(id=booking_id, student=request.user, status=Status.DONE)
+    if Review.objects.filter(booking=booking):
+        messages.error(request, 'You already reviewed this session')
+        return redirect('my_bookings')
+    form = ReviewForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        review = form.save(commit=False)
+        review.booking = booking
+        review.save()
+        messages.success(request, 'Thanks for your review')
+        return redirect('my_bookings')
+    return render(request, 'tutoring/review_form.html', {'form': form, 'booking': booking})
