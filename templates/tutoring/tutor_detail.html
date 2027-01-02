@@ -10,7 +10,11 @@
         <div class="row g-5 mt-1">
             <div class="col-lg-8">
                 <div class="d-flex align-items-center gap-3 mb-3">
+                    {% if tutor.profile.image %}
+                    <img src="{{ tutor.profile.image.url }}" alt="{{ tutor.username }}" class="avatar avatar-lg">
+                    {% else %}
                     <span class="avatar avatar-lg">{{ tutor.username|first|upper }}</span>
+                    {% endif %}
                     <div>
                         <h1 class="h2 fw-bold mb-0">{{ tutor.username }}</h1>
                         <div class="text-muted">{{ tutor.profile.specialization|default:"Tutor" }}</div>

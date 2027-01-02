@@ -7,7 +7,11 @@
     <div class="container">
         <div class="dash-head mb-4">
             <div class="d-flex align-items-center gap-3">
+                {% if user.profile.image %}
+                <img src="{{ user.profile.image.url }}" alt="{{ user.username }}" class="avatar avatar-lg">
+                {% else %}
                 <div class="avatar avatar-lg">{{ user.username|first|upper }}</div>
+                {% endif %}
                 <div>
                     <p class="text-muted small mb-0">{% now "l, M d" %}</p>
                     <h1 class="h3 fw-bold mb-0">Welcome back, {{ user.username }}</h1>

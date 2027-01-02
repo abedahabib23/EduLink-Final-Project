@@ -14,7 +14,11 @@
 
                 {% if user.is_authenticated %}
                 <div class="welcome-card">
+                    {% if user.profile.image %}
+                    <img src="{{ user.profile.image.url }}" alt="{{ user.username }}" class="avatar avatar-lg">
+                    {% else %}
                     <span class="avatar avatar-lg">{{ user.username|first|upper }}</span>
+                    {% endif %}
                     <div>
                         <div class="fw-semibold">Welcome, {{ user.username }}</div>
                         {% if user.profile %}

@@ -16,7 +16,18 @@ class RegisterForm(UserCreationForm):
     def save(self):
             user = super().save()                                     
             Profile.objects.create(user=user, role=self.cleaned_data['role']) 
-            return user         
+            return user
 
 
-    
+class StudentProfileForm(forms.ModelForm):
+    class Meta:
+        model = Profile
+        fields = ['image', 'bio']
+        widgets = {'image': forms.FileInput}
+
+
+class TutorProfileForm(forms.ModelForm):
+    class Meta:
+        model = Profile
+        fields = ['image', 'bio', 'specialization', 'hourly_rate']
+        widgets = {'image': forms.FileInput}

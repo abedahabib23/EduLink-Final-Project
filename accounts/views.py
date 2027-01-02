@@ -1,5 +1,6 @@
 from django.shortcuts import render
-from .forms import RegisterForm
+from .forms import RegisterForm, StudentProfileForm, TutorProfileForm
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth import login
 from django.shortcuts import redirect
 from django.contrib.auth.models import User
@@ -45,3 +46,19 @@ def login_form(request):
     else:
         form = AuthenticationForm()
     return render(request, 'accounts/login.html', {'form': form})
+
+
+@login_required
+def profile(request):
+    if not hasattr(request.user, 'profile'):
+        return redirect('home')
+    profile = request.user.profile
+    if profile.is_tutor:
+        form = TutorProfileForm(request.POST or None, request.FILES or None, instance=profile)
+    else:
+        form = StudentProfileForm(request.POST or None, request.FILES or None, instance=profile)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, 'Profile updated')
+        return redirect('profile')
+    return render(request, 'accounts/profile.html', {'form': form, 'profile': profile})

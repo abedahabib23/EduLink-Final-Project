@@ -82,6 +82,21 @@
     font-size: 1.2rem;
 }
 
+.avatar-xl {
+    width: 88px;
+    height: 88px;
+    font-size: 2rem;
+}
+
+img.avatar {
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+a.user-chip {
+    color: inherit;
+}
+
 /* Home */
 .hero {
     padding: 5rem 0;

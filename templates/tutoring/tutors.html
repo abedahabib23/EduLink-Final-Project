@@ -14,7 +14,11 @@
                 <div class="card h-100">
                     <div class="card-body">
                         <div class="d-flex align-items-center gap-3 mb-3">
+                            {% if tutor.profile.image %}
+                            <img src="{{ tutor.profile.image.url }}" alt="{{ tutor.username }}" class="avatar avatar-lg">
+                            {% else %}
                             <span class="avatar avatar-lg">{{ tutor.username|first|upper }}</span>
+                            {% endif %}
                             <div>
                                 <h2 class="h5 fw-semibold mb-0">
                                     <a href="{% url 'tutor_detail' %}?id={{ tutor.id }}"
