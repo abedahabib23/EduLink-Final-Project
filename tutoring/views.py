@@ -2,8 +2,8 @@ from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.utils import timezone
-from accounts.decorators import tutor_required
-from .models import AvailabilitySlot
+from accounts.decorators import student_required, tutor_required
+from .models import AvailabilitySlot, Booking
 from .forms import SlotForm
 from accounts.choices import Role
 from .choices import Status
@@ -94,3 +94,82 @@ def tutor_detail(request):
         if slot.date > now.date() or slot.start_time > now.time():
             available_slots.append(slot)
     return render(request, 'tutoring/tutor_detail.html', {'tutor': tutor, 'slots': available_slots})
+
+
+def slot_started(slot):
+    now = timezone.localtime()
+    return slot.date < now.date() or (slot.date == now.date() and slot.start_time <= now.time())
+
+
+def slot_ended(slot):
+    now = timezone.localtime()
+    return slot.date < now.date() or (slot.date == now.date() and slot.end_time <= now.time())
+
+
+@login_required
+@student_required
+def book_slot(request):
+    if request.method == 'POST':
+        slot_id = request.POST.get('slot_id')
+        note = request.POST.get('note', '')
+        slot = AvailabilitySlot.objects.get(id=slot_id, tutor__profile__is_approved=True)
+        if slot_started(slot):
+            messages.error(request, 'This slot has already started')
+        elif Booking.objects.filter(slot=slot, status__in=[Status.PENDING, Status.CONFIRMED]):
+            messages.error(request, 'This slot is already booked')
+        else:
+            Booking.objects.create(student=request.user, slot=slot, note=note)
+            messages.success(request, 'Your booking was sent to the tutor')
+            return redirect('my_bookings')
+        return redirect('/tutors/detail/?id=' + str(slot.tutor.id))
+    return redirect('tutors')
+
+
+@login_required
+@student_required
+def my_bookings(request):
+    bookings = Booking.objects.filter(student=request.user)
+    return render(request, 'tutoring/my_bookings.html', {'bookings': bookings})
+
+
+@login_required
+@student_required
+def cancel_booking(request):
+    if request.method == 'POST':
+        booking_id = request.POST.get('booking_id')
+        booking = Booking.objects.get(id=booking_id, student=request.user)
+        if booking.status in [Status.PENDING, Status.CONFIRMED] and not slot_started(booking.slot):
+            booking.status = Status.CANCELLED
+            booking.save()
+            messages.success(request, 'Booking cancelled')
+        else:
+            messages.error(request, 'You cannot cancel this booking')
+    return redirect('my_bookings')
+
+
+@login_required
+@tutor_required
+def tutor_bookings(request):
+    bookings = Booking.objects.filter(slot__tutor=request.user)
+    return render(request, 'tutoring/tutor_bookings.html', {'bookings': bookings})
+
+
+@login_required
+@tutor_required
+def update_booking(request):
+    if request.method == 'POST':
+        booking_id = request.POST.get('booking_id')
+        action = request.POST.get('action')
+        booking = Booking.objects.get(id=booking_id, slot__tutor=request.user)
+        if action == 'confirm' and booking.status == Status.PENDING and not slot_started(booking.slot):
+            booking.status = Status.CONFIRMED
+        elif action == 'cancel' and booking.status in [Status.PENDING, Status.CONFIRMED] and not slot_started(booking.slot):
+            booking.status = Status.CANCELLED
+        elif action == 'done' and booking.status == Status.CONFIRMED and slot_ended(booking.slot):
+            booking.status = Status.DONE
+        else:
+            messages.error(request, 'You cannot do this on this booking')
+            return redirect('tutor_bookings')
+        booking.save()
+        messages.success(request, 'Booking updated')
+    return redirect('tutor_bookings')

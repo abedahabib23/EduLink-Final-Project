@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}My bookings · EduLink{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="h3 fw-bold mb-1">My bookings</h1>
+                <p class="text-muted mb-0">{{ bookings|length }} bookings</p>
+            </div>
+            <a href="{% url 'tutors' %}" class="btn btn-primary"><i class="bi bi-search"></i> Find a tutor</a>
+        </div>
+
+        <div class="card manage-card">
+            <div class="table-responsive">
+                <table class="table manage-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Tutor</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in bookings %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'tutor_detail' %}?id={{ booking.slot.tutor.id }}" class="fw-semibold text-decoration-none">{{ booking.slot.tutor.username }}</a>
+                                {% if booking.note %}<div class="small text-muted">{{ booking.note|truncatewords:8 }}</div>{% endif %}
+                            </td>
+                            <td>
+                                <div class="fw-semibold">{{ booking.slot.date|date:"l" }}</div>
+                                <div class="small text-muted">{{ booking.slot.date|date:"M d, Y" }}</div>
+                            </td>
+                            <td><i class="bi bi-clock text-muted"></i> {{ booking.slot.start_time|time:"H:i" }} – {{ booking.slot.end_time|time:"H:i" }}</td>
+                            <td>
+                                <span class="badge {% if booking.status == 'pending' %}text-bg-warning{% elif booking.status == 'confirmed' %}text-bg-primary{% elif booking.status == 'done' %}text-bg-success{% else %}text-bg-secondary{% endif %}">{{ booking.get_status_display }}</span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                {% if booking.status == 'pending' or booking.status == 'confirmed' %}
+                                <form method="post" action="{% url 'cancel_booking' %}" class="d-inline"
+                                    onsubmit="return confirm('Cancel this booking?');">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="booking_id" value="{{ booking.id }}">
+                                    <button type="submit" class="btn btn-sm btn-light text-danger">Cancel</button>
+                                </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-5">You have no bookings yet. Find a tutor and book a free slot.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
