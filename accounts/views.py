@@ -19,6 +19,12 @@ def register(request):
     return render(request, 'accounts/register.html', {'form': form})
 
 def home(request):
+    user = request.user
+    if user.is_authenticated and hasattr(user, 'profile'):
+        if user.profile.is_student:
+            return redirect('student_dashboard')
+        if user.profile.is_tutor and user.profile.is_approved:
+            return redirect('tutor_dashboard')
     return render(request, 'home.html')
 
 

@@ -9,6 +9,8 @@ from accounts.choices import Role
 from .choices import Status
 from django.contrib.auth.models import User
 from django.db.models import Avg
+from courses.models import Course, Enrollment
+from courses.views import progress
 
 
 
@@ -194,3 +196,53 @@ def add_review(request):
         messages.success(request, 'Thanks for your review')
         return redirect('my_bookings')
     return render(request, 'tutoring/review_form.html', {'form': form, 'booking': booking})
+
+
+@login_required
+@tutor_required
+def tutor_dashboard(request):
+    courses_count = Course.objects.filter(tutor=request.user).count()
+    bookings = Booking.objects.filter(slot__tutor=request.user)
+    bookings_count = bookings.count()
+    pending_count = bookings.filter(status=Status.PENDING).count()
+    done_count = bookings.filter(status=Status.DONE).count()
+    reviews = Review.objects.filter(booking__slot__tutor=request.user)
+    avg_rating = reviews.aggregate(Avg('rating'))['rating__avg']
+    pending_bookings = bookings.filter(status=Status.PENDING)[:5]
+    upcoming = bookings.filter(status=Status.CONFIRMED, slot__date__gte=timezone.localdate()).order_by('slot__date', 'slot__start_time')[:5]
+    latest_reviews = reviews[:3]
+    return render(request, 'tutoring/tutor_dashboard.html', {
+        'courses_count': courses_count,
+        'bookings_count': bookings_count,
+        'pending_count': pending_count,
+        'done_count': done_count,
+        'reviews_count': reviews.count(),
+        'avg_rating': avg_rating,
+        'pending_bookings': pending_bookings,
+        'upcoming': upcoming,
+        'latest_reviews': latest_reviews,
+    })
+
+
+@login_required
+@student_required
+def student_dashboard(request):
+    today = timezone.localdate()
+    bookings = Booking.objects.filter(student=request.user)
+    upcoming = bookings.filter(status__in=[Status.PENDING, Status.CONFIRMED], slot__date__gte=today).order_by('slot__date', 'slot__start_time')[:5]
+    to_review = bookings.filter(status=Status.DONE, review__isnull=True)
+    enrollments = Enrollment.objects.filter(student=request.user)
+    items = []
+    for enrollment in enrollments[:4]:
+        items.append({
+            'course': enrollment.course,
+            'percent': progress(enrollment),
+        })
+    return render(request, 'tutoring/student_dashboard.html', {
+        'upcoming': upcoming,
+        'to_review': to_review,
+        'items': items,
+        'courses_count': enrollments.count(),
+        'bookings_count': bookings.count(),
+        'done_count': bookings.filter(status=Status.DONE).count(),
+    })

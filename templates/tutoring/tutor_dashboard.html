@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard · EduLink{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="dash-head mb-4">
+            <div class="d-flex align-items-center gap-3">
+                <div class="avatar avatar-lg">{{ user.username|first|upper }}</div>
+                <div>
+                    <p class="text-muted small mb-0">{% now "l, M d" %}</p>
+                    <h1 class="h3 fw-bold mb-0">Welcome back, {{ user.username }}</h1>
+                    <p class="text-muted mb-0">{{ user.profile.specialization|default:"Tutor" }}</p>
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{% url 'slot_create' %}" class="btn btn-outline-primary"><i class="bi bi-calendar-plus"></i> Add slot</a>
+                <a href="{% url 'course_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> New course</a>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-lg-3">
+                <a href="{% url 'tutor_courses' %}" class="card stat-card text-decoration-none h-100">
+                    <div class="card-body">
+                        <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-journal-bookmark"></i></div>
+                        <div class="stat-value">{{ courses_count }}</div>
+                        <div class="stat-label">Courses</div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-lg-3">
+                <a href="{% url 'tutor_bookings' %}" class="card stat-card text-decoration-none h-100">
+                    <div class="card-body">
+                        <div class="stat-icon bg-info-subtle text-info"><i class="bi bi-calendar-check"></i></div>
+                        <div class="stat-value">{{ bookings_count }}</div>
+                        <div class="stat-label">Bookings · {{ done_count }} done</div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-lg-3">
+                <a href="{% url 'tutor_bookings' %}" class="card stat-card text-decoration-none h-100 {% if pending_count %}stat-card-alert{% endif %}">
+                    <div class="card-body">
+                        <div class="stat-icon bg-warning-subtle text-warning"><i class="bi bi-hourglass-split"></i></div>
+                        <div class="stat-value">{{ pending_count }}</div>
+                        <div class="stat-label">Waiting for you</div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-lg-3">
+                <a href="{% url 'tutor_detail' %}?id={{ user.id }}" class="card stat-card text-decoration-none h-100">
+                    <div class="card-body">
+                        <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-star-fill"></i></div>
+                        <div class="stat-value">{% if avg_rating %}{{ avg_rating|floatformat:1 }}<span class="fs-6 text-muted"> / 5</span>{% else %}–{% endif %}</div>
+                        <div class="stat-label">Rating · {{ reviews_count }} reviews</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="card manage-card h-100">
+                    <div class="dash-card-head">
+                        <h2 class="h6 fw-semibold mb-0"><i class="bi bi-inbox text-warning"></i> New booking requests</h2>
+                        <a href="{% url 'tutor_bookings' %}" class="small text-decoration-none">All bookings <i class="bi bi-arrow-right"></i></a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table manage-table align-middle mb-0">
+                            <tbody>
+                                {% for booking in pending_bookings %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">{{ booking.student.username }}</div>
+                                        {% if booking.note %}<div class="small text-muted">{{ booking.note|truncatewords:8 }}</div>{% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold">{{ booking.slot.date|date:"D, M d" }}</div>
+                                        <div class="small text-muted">{{ booking.slot.start_time|time:"H:i" }} – {{ booking.slot.end_time|time:"H:i" }}</div>
+                                    </td>
+                                    <td class="text-end text-nowrap">
+                                        <form method="post" action="{% url 'update_booking' %}" class="d-inline">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="booking_id" value="{{ booking.id }}">
+                                            <button type="submit" name="action" value="confirm" class="btn btn-sm btn-primary">Accept</button>
+                                            <button type="submit" name="action" value="cancel" class="btn btn-sm btn-light text-danger">Reject</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td class="text-center text-muted py-5">
+                                        <i class="bi bi-check2-circle fs-3 d-block mb-2 text-success"></i>
+                                        No new requests. You're all caught up.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5 d-flex flex-column gap-4">
+                <div class="card manage-card">
+                    <div class="dash-card-head">
+                        <h2 class="h6 fw-semibold mb-0"><i class="bi bi-calendar-event text-primary"></i> Upcoming sessions</h2>
+                        <a href="{% url 'my_slots' %}" class="small text-decoration-none">My slots <i class="bi bi-arrow-right"></i></a>
+                    </div>
+                    <ul class="list-unstyled mb-0">
+                        {% for booking in upcoming %}
+                        <li class="dash-item">
+                            <div class="date-chip">
+                                <span>{{ booking.slot.date|date:"M" }}</span>
+                                <strong>{{ booking.slot.date|date:"d" }}</strong>
+                            </div>
+                            <div>
+                                <div class="fw-semibold">{{ booking.student.username }}</div>
+                                <div class="small text-muted">{{ booking.slot.date|date:"l" }}, {{ booking.slot.start_time|time:"H:i" }} – {{ booking.slot.end_time|time:"H:i" }}</div>
+                            </div>
+                        </li>
+                        {% empty %}
+                        <li class="dash-item text-muted small">No confirmed sessions coming up.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="card manage-card">
+                    <div class="dash-card-head">
+                        <h2 class="h6 fw-semibold mb-0"><i class="bi bi-chat-square-quote text-success"></i> Latest reviews</h2>
+                        <a href="{% url 'tutor_detail' %}?id={{ user.id }}" class="small text-decoration-none">See all <i class="bi bi-arrow-right"></i></a>
+                    </div>
+                    <ul class="list-unstyled mb-0">
+                        {% for review in latest_reviews %}
+                        <li class="dash-item d-block">
+                            <div class="d-flex justify-content-between">
+                                <span class="fw-semibold">{{ review.booking.student.username }}</span>
+                                <span class="text-warning small">
+                                    {% for i in "12345" %}<i class="bi {% if forloop.counter <= review.rating %}bi-star-fill{% else %}bi-star{% endif %}"></i>{% endfor %}
+                                </span>
+                            </div>
+                            {% if review.comment %}<div class="small text-muted mt-1">{{ review.comment|truncatewords:15 }}</div>{% endif %}
+                        </li>
+                        {% empty %}
+                        <li class="dash-item text-muted small">No reviews yet.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

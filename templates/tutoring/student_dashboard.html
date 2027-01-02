@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard · EduLink{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="dash-head mb-4">
+            <div class="d-flex align-items-center gap-3">
+                <div class="avatar avatar-lg">{{ user.username|first|upper }}</div>
+                <div>
+                    <p class="text-muted small mb-0">{% now "l, M d" %}</p>
+                    <h1 class="h3 fw-bold mb-0">Welcome back, {{ user.username }}</h1>
+                    <p class="text-muted mb-0">Keep learning, one lesson at a time.</p>
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{% url 'index' %}" class="btn btn-outline-primary"><i class="bi bi-journal-bookmark"></i> Browse courses</a>
+                <a href="{% url 'tutors' %}" class="btn btn-primary"><i class="bi bi-person-video3"></i> Find a tutor</a>
+            </div>
+        </div>
+
+        {% if to_review %}
+        <div class="alert alert-warning d-flex flex-wrap gap-2 align-items-center justify-content-between">
+            <div><i class="bi bi-star-fill"></i> You have {{ to_review|length }} finished session{{ to_review|length|pluralize }} waiting for your review.</div>
+            <a href="{% url 'add_review' %}?id={{ to_review.0.id }}" class="btn btn-sm btn-warning">Review {{ to_review.0.slot.tutor.username }}</a>
+        </div>
+        {% endif %}
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <a href="{% url 'my_courses' %}" class="card stat-card text-decoration-none h-100">
+                    <div class="card-body">
+                        <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-journal-bookmark"></i></div>
+                        <div class="stat-value">{{ courses_count }}</div>
+                        <div class="stat-label">Enrolled courses</div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="{% url 'my_bookings' %}" class="card stat-card text-decoration-none h-100">
+                    <div class="card-body">
+                        <div class="stat-icon bg-info-subtle text-info"><i class="bi bi-calendar-check"></i></div>
+                        <div class="stat-value">{{ bookings_count }}</div>
+                        <div class="stat-label">Bookings</div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="{% url 'my_bookings' %}" class="card stat-card text-decoration-none h-100">
+                    <div class="card-body">
+                        <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-check2-circle"></i></div>
+                        <div class="stat-value">{{ done_count }}</div>
+                        <div class="stat-label">Sessions done</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="card manage-card h-100">
+                    <div class="dash-card-head">
+                        <h2 class="h6 fw-semibold mb-0"><i class="bi bi-journal-text text-primary"></i> Continue learning</h2>
+                        <a href="{% url 'my_courses' %}" class="small text-decoration-none">My courses <i class="bi bi-arrow-right"></i></a>
+                    </div>
+                    <ul class="list-unstyled mb-0">
+                        {% for item in items %}
+                        <li class="dash-item">
+                            {% if item.course.image %}
+                            <img src="{{ item.course.image.url }}" alt="" class="manage-thumb">
+                            {% else %}
+                            <div class="manage-thumb manage-thumb-empty"><i class="bi bi-image"></i></div>
+                            {% endif %}
+                            <div class="flex-grow-1">
+                                <div class="fw-semibold">{{ item.course.title }}</div>
+                                <div class="small text-muted mb-1">{{ item.course.tutor.username }} · {{ item.course.category.name }}</div>
+                                <div class="progress" style="height: 6px;" role="progressbar" aria-valuenow="{{ item.percent }}" aria-valuemin="0" aria-valuemax="100">
+                                    <div class="progress-bar {% if item.percent == 100 %}bg-success{% endif %}" style="width: {{ item.percent }}%"></div>
+                                </div>
+                                <div class="small text-muted mt-1">{% if item.percent == 100 %}Completed{% else %}{{ item.percent }}% completed{% endif %}</div>
+                            </div>
+                            <a href="{% url 'course_detail' %}?id={{ item.course.id }}" class="btn btn-sm btn-light">{% if item.percent == 100 %}Open{% else %}Continue{% endif %}</a>
+                        </li>
+                        {% empty %}
+                        <li class="dash-item d-block text-center text-muted py-5">
+                            <i class="bi bi-journal-plus fs-3 d-block mb-2 text-primary"></i>
+                            You're not enrolled in any course yet.
+                            <div class="mt-3"><a href="{% url 'index' %}" class="btn btn-sm btn-primary">Browse courses</a></div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card manage-card h-100">
+                    <div class="dash-card-head">
+                        <h2 class="h6 fw-semibold mb-0"><i class="bi bi-calendar-event text-primary"></i> Upcoming sessions</h2>
+                        <a href="{% url 'my_bookings' %}" class="small text-decoration-none">My bookings <i class="bi bi-arrow-right"></i></a>
+                    </div>
+                    <ul class="list-unstyled mb-0">
+                        {% for booking in upcoming %}
+                        <li class="dash-item">
+                            <div class="date-chip">
+                                <span>{{ booking.slot.date|date:"M" }}</span>
+                                <strong>{{ booking.slot.date|date:"d" }}</strong>
+                            </div>
+                            <div class="flex-grow-1">
+                                <a href="{% url 'tutor_detail' %}?id={{ booking.slot.tutor.id }}" class="fw-semibold text-decoration-none text-body">{{ booking.slot.tutor.username }}</a>
+                                <div class="small text-muted">{{ booking.slot.date|date:"l" }}, {{ booking.slot.start_time|time:"H:i" }} – {{ booking.slot.end_time|time:"H:i" }}</div>
+                            </div>
+                            <span class="badge {% if booking.status == 'pending' %}text-bg-warning{% else %}text-bg-primary{% endif %}">{{ booking.get_status_display }}</span>
+                        </li>
+                        {% empty %}
+                        <li class="dash-item d-block text-center text-muted py-5">
+                            <i class="bi bi-calendar-plus fs-3 d-block mb-2 text-primary"></i>
+                            No sessions coming up.
+                            <div class="mt-3"><a href="{% url 'tutors' %}" class="btn btn-sm btn-primary">Find a tutor</a></div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
