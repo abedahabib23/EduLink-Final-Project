@@ -173,3 +173,5 @@ def update_booking(request):
         booking.save()
         messages.success(request, 'Booking updated')
     return redirect('tutor_bookings')
+
+

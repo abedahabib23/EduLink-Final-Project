@@ -1,6 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import User
-from .choices import Status
+from .choices import Status,Rating
 
 class AvailabilitySlot(models.Model):
     tutor = models.ForeignKey(User, on_delete=models.CASCADE, related_name='slots')
@@ -30,3 +30,16 @@ class Booking(models.Model):
 
     def __str__(self):
         return f'{self.student.username} - {self.slot}'    
+
+
+class Review(models.Model):
+    booking = models.OneToOneField(Booking, on_delete=models.CASCADE, related_name='review')
+    rating = models.PositiveSmallIntegerField(choices=Rating.choices)
+    comment = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.booking.student.username} - {self.rating}'    
