@@ -6,3 +6,6 @@ db.sqlite3
 media/
 .vscode/
 .idea/
+staticfiles/
+data.json
+media.zip
