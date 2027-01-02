@@ -43,7 +43,8 @@ INSTALLED_APPS = [
 
     'accounts',
     'courses',
-    'tutoring'
+    'tutoring',
+    'rest_framework',
 ]
 
 MIDDLEWARE = [
